@@ -25,3 +25,8 @@ Thumbs.db
 .vscode/
 .idea/
 .vs/
+
+# Gerados por scripts/montar-site.sh
+/web/rv32.wasm
+/web/wasm_exec.js
+/web/programas/ola.s

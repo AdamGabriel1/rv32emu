@@ -78,3 +78,16 @@ func TestErrorsPointToTheLine(t *testing.T) {
 		}
 	}
 }
+
+func TestAssembleLinesMapsSource(t *testing.T) {
+	_, got, err := AssembleLines("# nada\n li a0, 0x12345\nx: .byte 1, 2, 3, 4\n j x\n", 0x80000000)
+	want := []Line{{2, 0x80000000, 8, true}, {3, 0x80000008, 4, false}, {4, 0x8000000c, 4, true}}
+	if err != nil || len(got) != len(want) {
+		t.Fatalf("got %v, %v", got, err)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("linha %d: got %v, want %v", i, got[i], want[i])
+		}
+	}
+}

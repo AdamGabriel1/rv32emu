@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPU de caixinha</title>
+<meta name="description" content="Um processador RISC-V tocado como caixinha de música: cada instrução é uma linha de 32 furos, cada registrador é um dente do pente.">
+<meta name="theme-color" content="#0b4b57">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23ffb9a3'/><g fill='%230b4b57'><circle cx='8' cy='8' r='4'/><circle cx='24' cy='8' r='4'/><circle cx='16' cy='16' r='4'/><circle cx='8' cy='24' r='4'/></g></svg>">
+<link rel="preload" href="fontes/martian-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>CPU de caixinha</h1>
+    <p>Um processador RISC-V tocado como caixinha de música. Cada instrução é uma linha de 32 furos. Cada registrador é um dente do pente.</p>
+  </header>
+
+  <section class="fala" aria-label="O que o processador fez">
+    <p id="frase" aria-live="polite">Carregando o emulador…</p>
+  </section>
+
+  <section class="controles" aria-label="Controles">
+    <button id="tocar" type="button" class="forte" disabled>Tocar</button>
+    <button id="passo" type="button" disabled>Um passo</button>
+    <button id="voltar" type="button" disabled>Voltar um</button>
+    <button id="inicio" type="button" disabled>Do começo</button>
+    <button id="fim" type="button" disabled>Ir até o fim</button>
+    <label class="ritmo">Ritmo <input id="ritmo" type="range" min="1" max="24" value="4"></label>
+    <label class="som"><input id="som" type="checkbox"> Som</label>
+  </section>
+
+  <section class="maquina">
+    <div class="fita"><canvas id="fita" role="img" aria-label="A fita perfurada, com a instrução atual sob o leitor"></canvas></div>
+    <div class="pente">
+      <div class="cabeca"><h2>Registradores</h2><label><input id="base" type="checkbox"> Em hexadecimal</label></div>
+      <ol id="pente"></ol>
+    </div>
+  </section>
+
+  <section class="programa">
+    <div class="cabeca"><h2>Programa</h2><select id="qual" aria-label="Escolher um programa"></select></div>
+    <div class="papel"><div id="realce" aria-hidden="true"></div><textarea id="fonte" spellcheck="false" autocapitalize="none" autocomplete="off" wrap="off" aria-label="Programa em assembly RISC-V" aria-describedby="erro"></textarea></div>
+    <p id="erro" role="alert"></p>
+    <button id="montar" type="button">Perfurar a fita de novo</button>
+  </section>
+
+  <section class="lados">
+    <div><h2>Memória</h2><p id="onde"></p><table id="memoria"></table></div>
+    <div><h2>Saída</h2><pre id="saida" tabindex="0"></pre></div>
+  </section>
+
+  <footer>
+    <p>O processador é o <a href="https://github.com/AdamGabriel1/rv32emu">rv32emu</a>, um emulador RV32I escrito em Go e compilado para WebAssembly. A página só mostra o que ele responde a cada passo. O repositório tem <a href="https://github.com/AdamGabriel1/rv32emu/blob/main/docs/EXERCICIOS.md">exercícios guiados</a> que você pode colar aqui.</p>
+  </footer>
+</main>
+<script src="wasm_exec.js"></script>
+<script type="module" src="pagina.js"></script>
+</body>
+</html>

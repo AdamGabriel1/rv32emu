@@ -4,6 +4,18 @@ Emulador RISC-V RV32I em Go 1.22+, sem dependências externas: execução, trace
 disassembler e debugger de linha de comando. O comportamento exato (ISA, mapa de
 memória, CSRs, traps, formatos e códigos de saída) está em [docs/SPEC.md](docs/SPEC.md).
 
+## Ver funcionando no navegador
+
+`web/` tem a CPU de caixinha: o mesmo emulador, compilado para WebAssembly. Cada
+instrução é uma linha de 32 furos numa fita, cada registrador é um dente do
+pente, e uma frase conta o que cada passo fez. Dá para voltar passos, editar o
+programa e ligar o som.
+
+    ./scripts/montar-site.sh
+    python3 -m http.server -d web 8000     # abra http://localhost:8000
+
+O workflow `site.yml` monta e publica a página no GitHub Pages.
+
 ## Compilar e testar
 
     go build -o rv32emu ./cmd/rv32emu

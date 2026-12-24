@@ -1,3 +1,5 @@
+//go:build !js
+
 // Comando rv32emu: executa, desmonta e depura programas RV32I.
 package main
 

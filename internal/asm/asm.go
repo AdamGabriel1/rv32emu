@@ -36,11 +36,25 @@ type assembler struct {
 
 // Assemble monta src para execução em base. Os erros começam com o número da linha.
 func Assemble(src string, base uint32) ([]byte, error) {
+	out, _, err := AssembleLines(src, base)
+	return out, err
+}
+
+// Line liga uma linha do fonte ao trecho que ela gerou.
+type Line struct {
+	Source     int // número da linha, a partir de 1
+	Addr, Size uint32
+	Code       bool // instrução, e não dados
+}
+
+// AssembleLines é Assemble com a origem de cada trecho, na ordem dos endereços.
+func AssembleLines(src string, base uint32) ([]byte, []Line, error) {
+	var lines []Line
 	a := &assembler{labels: map[string]uint32{}, base: base}
 	// Primeira passada: endereços e rótulos.
 	for i, text := range strings.Split(src, "\n") {
 		if err := a.scan(i+1, text); err != nil {
-			return nil, fmt.Errorf("%d: %w", i+1, err)
+			return nil, nil, fmt.Errorf("%d: %w", i+1, err)
 		}
 	}
 	// Segunda passada: codificação.
@@ -48,14 +62,17 @@ func Assemble(src string, base uint32) ([]byte, error) {
 	for _, s := range a.stmts {
 		b, err := a.encode(s)
 		if err != nil {
-			return nil, fmt.Errorf("%d: %s: %w", s.line, s.op, err)
+			return nil, nil, fmt.Errorf("%d: %s: %w", s.line, s.op, err)
 		}
 		out = append(out, b...)
+		if len(b) > 0 {
+			lines = append(lines, Line{s.line, s.addr, uint32(len(b)), s.op[0] != '.'})
+		}
 	}
 	if len(out) == 0 {
-		return nil, errors.New("1: programa vazio")
+		return nil, nil, errors.New("1: programa vazio")
 	}
-	return out, nil
+	return out, lines, nil
 }
 
 func (a *assembler) scan(line int, text string) error {

@@ -1,0 +1,64 @@
+@font-face { font-family: Martian; src: url(fontes/martian-mono.woff2) format('woff2'); font-weight: 100 800; font-stretch: 75% 112.5%; font-display: swap; }
+@font-face { font-family: Albert; src: url(fontes/albert-sans.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+:root { --feltro: #0b4b57; --fundo: #073741; --papel: #ffb9a3; --latao: #f0bf4c; --claro: #fff3ea; --tinta: #31121a;
+  --op: #7a1f5c; --rd: #b01820; --rs1: #0a4fa0; --rs2: #12612f; --num: #6b4300; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--feltro); color: var(--claro); font: 400 1.0625rem/1.5 Albert, sans-serif; }
+main { max-width: 100rem; margin: auto; padding: clamp(1rem, 2.4vw, 2.2rem); display: grid; gap: 1.2rem clamp(1.2rem, 2.5vw, 2.6rem);
+  grid-template: "topo topo" auto "fala fala" auto "controles programa" auto "maquina programa" auto "lados programa" auto "pe pe" auto / minmax(0, 1fr) clamp(20rem, 27vw, 27rem); }
+header { grid-area: topo; display: flex; flex-wrap: wrap; align-items: end; gap: .3rem 2.4rem; }
+h1 { font-weight: 900; font-size: clamp(2.6rem, 5vw, 4.4rem); line-height: .86; letter-spacing: -.055em; }
+header p { max-width: 34rem; line-height: 1.38; }
+h2 { font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em; }
+.fala { grid-area: fala; min-height: 2.5em; font-size: clamp(1.25rem, 2.3vw, 2.05rem); font-weight: 600; line-height: 1.22; letter-spacing: -.02em; color: var(--latao); display: flex; align-items: center; }
+.controles { grid-area: controles; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+button, select { font: 700 1rem Albert, sans-serif; min-height: 46px; padding: 0 1.1rem; border: 0; border-radius: 99px; background: var(--fundo); color: var(--claro); cursor: pointer; }
+button:hover:not(:disabled), select:hover { background: var(--claro); color: var(--tinta); }
+button:disabled { opacity: .45; cursor: default; }
+.forte { background: var(--latao); color: var(--tinta); min-width: 7.2rem; }
+label { font-weight: 600; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; }
+input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--latao); }
+input[type=range] { width: 8rem; accent-color: var(--latao); }
+.ritmo { margin-left: .6rem; }
+:focus-visible { outline: 3px solid var(--latao); outline-offset: 3px; }
+
+.maquina { grid-area: maquina; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(15rem, 1fr); background: var(--fundo); border-radius: 18px; overflow: hidden; height: clamp(540px, 68vh, 760px); }
+.fita { position: relative; min-width: 0; } #fita { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pente { padding: .8rem 1.1rem .8rem 0; display: flex; flex-direction: column; min-width: 0; }
+.cabeca { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 1rem; }
+.pente label { font-size: .95rem; }
+#pente { list-style: none; padding: 0; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2px; }
+#pente li { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: space-between; margin-left: auto; width: calc(100% - var(--i) * 1.35%); background: linear-gradient(#ffd97a, #e2ab35); color: var(--tinta); border-radius: 3px 0 0 3px; padding: 0 .6rem; font: 600 clamp(.62rem, 1.45vh, .82rem)/1 Martian, monospace; font-stretch: 80%; transform-origin: 100% 50%; box-shadow: inset 8px 0 0 var(--marca, transparent); padding-left: 16px; }
+#pente li.zero { background: #b98d38; }
+#pente .leu1 { --marca: var(--rs1); } #pente .leu2 { --marca: var(--rs2); }
+#pente .mudou { --marca: var(--rd); background: var(--claro); }
+#pente .tocou { animation: vibra .42s linear; }
+@keyframes vibra { 0% { rotate: -1.5deg } 12% { rotate: 1.3deg } 26% { rotate: -1deg } 40% { rotate: .8deg } 56% { rotate: -.5deg } 74% { rotate: .25deg } 100% { rotate: 0 } }
+
+.programa { grid-area: programa; min-width: 0; display: flex; flex-direction: column; gap: .7rem; }
+.programa select { flex: 1; min-width: 10rem; }
+.papel { position: relative; flex: 1; min-height: 24rem; background: var(--claro); color: var(--tinta); border-radius: 4px; overflow: hidden; }
+#fonte { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; resize: none; background: none; color: inherit; padding: 14px 14px 14px 18px; font: 400 .84rem/1.75 Martian, monospace; font-stretch: 80%; tab-size: 8; }
+#fonte:focus-visible { outline-offset: -3px; outline-color: var(--rd); }
+#realce { position: absolute; left: 0; right: 0; top: 0; height: calc(.84rem * 1.75); background: var(--latao); visibility: hidden; }
+#realce.erro { background: #ff8d86; }
+#erro { font-weight: 700; color: #ffc4b8; } #erro:empty { display: none; }
+.lados { grid-area: lados; display: grid; grid-template-columns: auto minmax(12rem, 1fr); gap: 1.5rem 2.6rem; margin-top: .6rem; }
+.lados p { font-size: .98rem; }
+table { border-collapse: collapse; margin-top: .4rem; font: 500 .8rem/1 Martian, monospace; font-stretch: 80%; }
+th { text-align: left; font-weight: 400; padding-right: .9rem; } td { width: 2.3rem; height: 1.85rem; text-align: center; border-radius: 3px; }
+td.sp { background: #ffffff14; } td.lido { background: var(--rs1); color: #fff; } td.gravado { background: var(--claro); color: var(--rd); font-weight: 800; }
+#saida { background: var(--fundo); border-radius: 4px; min-height: 8rem; max-height: 16rem; overflow: auto; margin-top: .4rem; padding: 1rem; font: 500 1rem/1.5 Martian, monospace; font-stretch: 85%; white-space: pre-wrap; overflow-wrap: anywhere; }
+footer { grid-area: pe; max-width: 52rem; margin-top: 1rem; } footer a { color: inherit; }
+
+@media (max-width: 1080px) { main { grid-template: "topo" auto "fala" auto "controles" auto "maquina" auto "lados" auto "programa" auto "pe" auto / minmax(0, 1fr); } }
+@media (max-width: 700px) {
+  .fala { min-height: 4.9em; align-items: start; }
+  .maquina { grid-template-columns: minmax(0, 1fr); height: auto; margin-inline: calc(-1 * clamp(1rem, 2.4vw, 2.2rem)); border-radius: 0; }
+  .fita { height: 330px; }
+  .pente { padding: .4rem 0 .8rem 1rem; } .pente .cabeca { padding-right: 1rem; }
+  #pente { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(16, 24px); gap: 2px 6px; } #pente li { width: calc(100% - (var(--i) - var(--col) * 16) * 2%); font-size: .68rem; }
+  .lados { grid-template-columns: minmax(0, 1fr); } td { width: 1.9rem; }
+  .controles button { padding: 0 .8rem; min-height: 44px; } .forte { min-width: 6rem; }
+}
+@media (prefers-reduced-motion: reduce) { #pente .tocou { animation: none; } }
