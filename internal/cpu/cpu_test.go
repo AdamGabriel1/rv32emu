@@ -228,7 +228,6 @@ func TestFenceAndWFIAreNops(t *testing.T) {
 func TestIllegalEncodings(t *testing.T) {
 	for name, w := range map[string]uint32{
 		"zeros": 0, "uns": neg1,
-		"MUL":             as.R(1, 2, 1, 0, 3, 0x33),
 		"SUB com funct3":  as.R(0x20, 2, 1, 1, 3, 0x33),
 		"SLLI shamt[5]":   as.R(1, 0, 1, 1, 3, 0x13),
 		"SLLI funct7":     as.R(0x20, 1, 1, 1, 3, 0x13),
@@ -238,11 +237,11 @@ func TestIllegalEncodings(t *testing.T) {
 		"SD":              as.S(0, 2, 1, 3, 0x23),
 		"branch funct3=2": as.B(8, 2, 1, 2),
 		"JALR funct3=1":   as.I(0, 1, 1, 3, 0x67),
-		"FENCE.I":         0x0000100f,
 		"ECALL com rd":    as.ECALL | 1<<7,
 		"SRET":            0x10200073,
 		"FLW":             as.I(0, 1, 2, 3, 0x07),
-		"AMO":             as.R(0, 2, 1, 2, 3, 0x2f),
+		"AMO de 64 bits":  as.R(0, 2, 1, 3, 3, 0x2f),
+		"LR.W com rs2":    as.R(0x08, 2, 1, 2, 3, 0x2f),
 		"C.NOP":           0x00000001,
 	} {
 		h, _ := newHart(t, w)

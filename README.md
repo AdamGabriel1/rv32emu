@@ -1,6 +1,6 @@
 # rv32emu
 
-Emulador RISC-V RV32I em Go 1.22+, sem dependências externas: execução, trace,
+Emulador RISC-V RV32IMA em Go 1.22+, sem dependências externas: execução, trace,
 disassembler e debugger de linha de comando. O comportamento exato (ISA, mapa de
 memória, CSRs, traps, formatos e códigos de saída) está em [docs/SPEC.md](docs/SPEC.md).
 
@@ -109,7 +109,7 @@ escrevendo `(código << 1) | 1` em `0x10001000`.
     git clone --recurse-submodules https://github.com/riscv-software-src/riscv-tests
     scripts/riscv-tests.sh riscv-tests
 
-Requer clang e lld. `fence_i` e `ma_data` são pulados por estarem fora do escopo.
+Requer clang e lld. `ma_data` é pulado por estar fora do escopo.
 
 ## Organização
 
@@ -127,7 +127,8 @@ Requer clang e lld. `fence_i` e `ma_data` são pulados por estarem fora do escop
 ## Limitações
 
 - Sem extensões M, A, F, D, C e Zifencei; código comprimido é recusado na carga.
-- Só modo M: sem S/U, PMP, MMU, interrupções ou timer com comparação.
+- Só modo M: sem S/U, PMP, MMU, interrupções ou timer com comparação. O assembler de `.s` e o
+  site aceitam só RV32I.
 - Acesso desalinhado gera trap; não há emulação.
 - `cycle` conta passos, não o tempo de um processador real.
 - No `debug`, `continue` não pode ser interrompido sem encerrar o debugger; um laço de mais de uma

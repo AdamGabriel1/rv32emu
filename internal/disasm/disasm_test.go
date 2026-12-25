@@ -64,7 +64,8 @@ func TestInst(t *testing.T) {
 		{as.CSRRSI(as.A0, 0x300, 31), "csrrsi  a0, mstatus, 31"},
 		{as.CSRRCI(as.A0, 0x300, 0), "csrrci  a0, mstatus, 0"},
 		{0, ".word   0x00000000"},
-		{as.R(1, 2, 1, 0, 3, 0x33), ".word   0x022081b3"}, // MUL
+		{as.R(1, 2, 1, 0, 3, 0x33), "mul     gp, ra, sp"},
+		{as.R(0x03, 2, 1, 2, 3, 0x2f), "amoadd.w.aqrl gp, sp, (ra)"}, // f7 = funct5<<2 | aq | rl
 	} {
 		if got := Inst(0x80000000, c.raw); got != c.want {
 			t.Errorf("%08x: %q, quero %q", c.raw, got, c.want)

@@ -127,7 +127,7 @@ func TestCSROperations(t *testing.T) {
 	}
 	for r, want := range map[uint8]uint32{
 		3: 0, 4: 0xf0, 5: 0xff, 6: 0x0f, 7: 31, 8: 31, 9: 30,
-		10: 0x40000100, 11: 0x40000100, 12: 9, 13: 10, 1: 30,
+		10: 0x40001101, 11: 0x40001101, 12: 9, 13: 10, 1: 30,
 	} {
 		if h.Reg(r) != want {
 			t.Errorf("x%d=%#x, quero %#x", r, h.Reg(r), want)
