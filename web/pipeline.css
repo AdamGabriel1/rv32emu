@@ -1,0 +1,23 @@
+.tubo { display: flex; flex-direction: column; } .tubo > * { min-width: 0; }
+.tubo .fala { min-height: 3.7em; font-size: clamp(1.15rem, 1.9vw, 1.6rem); }
+.tubo a { color: inherit; }
+#ciclo { width: clamp(8rem, 20vw, 18rem); }
+#etapas { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; }
+#etapas li { background: var(--fundo); border-top: 6px solid var(--cor); border-radius: 4px; padding: .6rem .8rem; min-height: 5.6rem; }
+#etapas b { display: block; font-size: 1.05rem; } #etapas code { font: 600 .82rem/1.4 Martian, monospace; font-stretch: 80%; overflow-wrap: anywhere; } #etapas small { display: block; font-size: .9rem; color: var(--latao); }
+.IF { --cor: #8fc7ff; } .ID { --cor: #f0bf4c; } .EX { --cor: #ff9d85; } .MEM { --cor: #b9e39a; } .WB { --cor: #e2b5f5; }
+.quadro { position: relative; overflow-x: auto; background: var(--fundo); border-radius: 8px; padding: .6rem .6rem .6rem 0; min-height: 24rem; }
+#diagrama { margin: 0 0 0 -2px; border-spacing: 2px; border-collapse: separate; font-size: .8rem; width: 100%; }
+#diagrama th:first-child { position: sticky; left: 0; background: var(--fundo); text-align: left; padding-left: .8rem; }
+#diagrama th[scope=row] { min-width: 15rem; white-space: nowrap; height: 1.85rem; }
+#diagrama thead th { text-align: center; padding: .3rem 0; } #diagrama thead th.aqui { background: var(--claro); color: var(--tinta); font-weight: 800; border-radius: 3px; }
+#diagrama td { min-width: 2.7rem; background: var(--cor, transparent); color: var(--tinta); font-weight: 700; }
+#diagrama td.aqui { outline: 2px solid var(--claro); outline-offset: -1px; } #diagrama td.vazia.aqui { outline-color: #ffffff40; }
+#diagrama td.espera, .chave .espera { background: repeating-linear-gradient(45deg, var(--cor, var(--latao)) 0 5px, #ffffffb0 5px 9px); }
+#diagrama td.fora, .chave .fora { background: none; box-shadow: inset 0 0 0 2px #ff8d86; color: #ff8d86; }
+.chave { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem 1.3rem; } .chave i { display: inline-block; width: 1.3rem; height: .9rem; margin-right: .4rem; border-radius: 3px; background: var(--cor); vertical-align: -1px; }
+.baixo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.4rem; margin-top: 1rem; } .baixo > div { display: flex; flex-direction: column; gap: .7rem; } .baixo select { flex: 1; min-width: 10rem; }
+#conta { font: inherit; margin: 0; } #conta th, #conta td { height: auto; padding: .4rem .8rem .4rem 0; border-bottom: 1px solid #ffffff30; border-radius: 0; width: auto; } #conta td { text-align: right; font-variant-numeric: tabular-nums; } #conta .em-uso { color: var(--latao); font-weight: 800; }
+#montar { align-self: start; } #limite:empty { display: none; }
+@media (max-width: 900px) { .baixo { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { #etapas { grid-template-columns: minmax(0, 1fr); } #etapas li { min-height: 0; border-top: 0; border-left: 6px solid var(--cor); display: grid; grid-template-columns: 3rem 1fr; gap: 0 .6rem; } #etapas small { grid-column: 2; } #diagrama th[scope=row] { min-width: 10rem; font-size: .7rem; } .tubo .fala { min-height: 7em; } }
