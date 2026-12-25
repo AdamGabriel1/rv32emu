@@ -21,6 +21,11 @@ com a da execução direta; `web/ofs.js` vem do projeto ofs-por-dentro.
     ./scripts/montar-site.sh
     python3 -m http.server -d web 8000     # abra http://localhost:8000
 
+`web/pipeline.html` mostra as mesmas instruções em um pipeline de cinco etapas,
+ciclo a ciclo: esperas, adiantamentos e buscas jogadas fora. É um modelo de livro,
+calculado em `web/pipeline.js` sobre o que o emulador executou. O emulador em si
+não conta ciclos.
+
 O workflow `site.yml` monta e publica a página no GitHub Pages.
 
 ## Compilar e testar

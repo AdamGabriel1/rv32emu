@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linha de montagem | CPU de caixinha</title>
+<meta name="description" content="Veja as cinco etapas de um processador RISC-V, ciclo a ciclo: esperas, adiantamentos e buscas jogadas fora.">
+<meta name="theme-color" content="#0b4b57">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23ffb9a3'/><g fill='%230b4b57'><circle cx='8' cy='8' r='4'/><circle cx='24' cy='8' r='4'/><circle cx='16' cy='16' r='4'/><circle cx='8' cy='24' r='4'/></g></svg>">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="pipeline.css">
+</head>
+<body>
+<main class="tubo">
+  <header>
+    <h1>Linha de montagem</h1>
+    <p>Um processador não espera uma instrução acabar para começar a outra. São cinco etapas, e cada uma cuida de uma instrução por ciclo. <a href="./">Voltar à caixinha</a></p>
+  </header>
+  <p id="frase" class="fala" aria-live="polite">Carregando o emulador…</p>
+  <section class="controles" aria-label="Controles">
+    <button id="passo" type="button" class="forte" disabled>Um ciclo</button>
+    <button id="voltar" type="button" disabled>Voltar um</button>
+    <button id="conflito" type="button" disabled>Próximo conflito</button>
+    <label>Ciclo <input id="ciclo" type="range" min="1" max="1" value="1" disabled></label>
+    <label><input id="adiantar" type="checkbox" checked> Adiantar resultados</label>
+  </section>
+  <ol id="etapas" aria-label="O que cada etapa faz neste ciclo"></ol>
+  <div class="quadro" tabindex="0" role="region" aria-label="Diagrama de ciclos"><table id="diagrama"></table></div>
+  <ul class="chave" aria-label="Legenda">
+    <li><i class="IF"></i>IF busca</li><li><i class="ID"></i>ID lê registradores</li><li><i class="EX"></i>EX calcula</li><li><i class="MEM"></i>MEM memória</li><li><i class="WB"></i>WB guarda</li><li><i class="espera"></i>parada</li><li><i class="fora"></i>busca jogada fora</li>
+  </ul>
+  <section class="baixo">
+    <div>
+      <h2>Quanto custou</h2>
+      <table id="conta"></table>
+      <p id="limite"></p>
+      <p>Modelo de livro: desvios resolvidos em EX, busca sempre em frente e memória em um ciclo. Um processador de hoje adivinha desvios e faz mais de uma instrução por vez. O emulador diz quais instruções rodaram; os ciclos são calculados por esta página.</p>
+    </div>
+    <div>
+      <div class="cabeca"><h2>Programa</h2><select id="qual" aria-label="Escolher um programa"></select></div>
+      <div class="papel"><textarea id="fonte" spellcheck="false" autocapitalize="none" autocomplete="off" wrap="off" aria-label="Programa em assembly" aria-describedby="erro"></textarea></div>
+      <p id="erro" role="alert"></p>
+      <button id="montar" type="button">Rodar de novo</button>
+    </div>
+  </section>
+</main>
+<script src="wasm_exec.js"></script>
+<script type="module" src="pipeline-pagina.js"></script>
+</body>
+</html>
