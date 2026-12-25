@@ -1,0 +1,25 @@
+# Um pouco de cada coisa: struct, slice, closure, texto e decimal.
+struct Peixe:
+    nome: str
+    quilos: float
+
+fn total(precos: [float]) -> float:
+    mut t = 0.0
+    for p in precos:
+        t += p
+    return t
+
+fn fatorial(n: int) -> int:
+    if n <= 1:
+        return 1
+    return n * fatorial(n - 1)
+
+fn main() -> int:
+    let p = Peixe { nome: "tambaqui", quilos: 2.5 }
+    print("Lumina no RISC-V")
+    print(p.nome)
+    print(p.quilos * 18.0)
+    let precos = [10.5, 7.25, 30.0]
+    print(total(precos[..]))
+    print(fatorial(15))
+    return 0

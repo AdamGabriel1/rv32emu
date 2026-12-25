@@ -76,6 +76,9 @@ type Event struct {
 	StoreAddr  uint32
 	StoreValue uint32
 
+	LoadSize uint32 // 0 se não houve carga
+	LoadAddr uint32
+
 	Trapped bool
 	Trap    Trap
 }
@@ -104,6 +107,16 @@ func (h *Hart) Halt() Halt                        { return h.halt }
 func (h *Hart) SetReg(i uint8, v uint32) {
 	if i &= 31; i != 0 {
 		h.regs[i] = v
+	}
+}
+
+// SetPC muda o pc a pedido de um depurador. Também retoma uma HART parada por
+// trap ou laço, já que o motivo da parada ficou para trás; um programa que
+// encerrou por tohost continua encerrado.
+func (h *Hart) SetPC(v uint32) {
+	h.pc = v
+	if h.halt.Kind != HaltExit {
+		h.halt = Halt{}
 	}
 }
 
@@ -188,6 +201,7 @@ func (h *Hart) exec(in Inst, ev *Event) (cause, tval uint32, ok bool) {
 			v = uint32(int16(v))
 		}
 		rd = v
+		ev.LoadSize, ev.LoadAddr = size, addr
 	case SB, SH, SW:
 		writes = false
 		addr, size := a+in.Imm, accessSize(in.Op)

@@ -35,6 +35,7 @@ const usage = `uso:
   rv32emu run <imagem> [--base 0x80000000] [--max-steps N] [--trace] [--uart-out arquivo] [--uart-in arquivo]
   rv32emu disasm <imagem> [--base 0x80000000] [--count N]
   rv32emu debug <imagem> [--base 0x80000000]
+  rv32emu gdb <imagem> [--base 0x80000000] [--port 1234]
 Uma <imagem> terminada em .s é montada na hora.
 `
 
@@ -56,6 +57,8 @@ func cli(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		err = cmdDisasm(args[1:], stdout)
 	case "debug":
 		err = cmdDebug(args[1:], stdin, stdout)
+	case "gdb":
+		err = cmdGDB(args[1:], stdout, stderr)
 	case "help", "-h", "--help":
 		fmt.Fprint(stdout, usage)
 	default:

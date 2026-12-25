@@ -56,6 +56,13 @@ func (h *Hart) CSR(addr uint32) (v uint32, ok bool) {
 	return 0, false
 }
 
+// SetCSR grava um CSR a pedido de um depurador; false indica CSR inexistente
+// ou somente leitura.
+func (h *Hart) SetCSR(addr, v uint32) bool {
+	_, ok := h.CSR(addr)
+	return ok && h.setCSR(addr, v)
+}
+
 // setCSR grava um CSR existente; false indica CSR somente leitura.
 func (h *Hart) setCSR(addr, v uint32) bool {
 	if addr>>10 == 3 {

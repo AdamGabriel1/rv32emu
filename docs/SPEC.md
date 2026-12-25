@@ -191,3 +191,32 @@ Nenhuma saída contém horário, endereço do host ou depende da ordem de mapas.
 | 125 | `unhandled-trap`, `trap-loop` ou `infinite-loop` |
 
 O programa também pode sair com 1, 2, 124 ou 125; a linha `halt:` em stderr desambigua.
+
+## 6. Servidor GDB
+
+`rv32emu gdb <imagem>` atende uma conexão do protocolo remoto do GDB em `127.0.0.1` e
+termina quando o programa sai ou o GDB desconecta. A HART começa parada na entrada.
+
+| Pacote | Suporte |
+|---|---|
+| `g G p P` | `x0..x31`, `pc` e os CSRs da seção 4 (número 65 + endereço) |
+| `m M X` | só RAM; a escrita alcança também as faixas ROM. MMIO responde `E0e` |
+| `c s vCont` | execução e passo; sinais enviados pelo GDB são ignorados |
+| `Z0 Z1` | breakpoints, sem alterar a memória |
+| `Z2 Z3 Z4` | watchpoints de escrita, leitura e acesso, sem limite de quantidade |
+| `0x03` | Ctrl+C, verificado a cada 4096 passos; responde `S02` |
+
+A parada por watchpoint ocorre depois da instrução que fez o acesso. `tohost` responde
+`W` com o código de saída. As demais condições de parada mostram o motivo no console e
+viram um sinal:
+
+| Sinal | Causa |
+|---|---|
+| `SIGTRAP` | `EBREAK` ou `infinite-loop` |
+| `SIGILL` | instrução ilegal |
+| `SIGBUS` | acesso ou salto desalinhado |
+| `SIGSEGV` | falha de acesso |
+| `SIGSYS` | `ECALL` |
+
+Um trap com tratador em `mtvec` não para a execução. Gravar o `pc` retoma uma HART
+parada, exceto depois de `tohost`.

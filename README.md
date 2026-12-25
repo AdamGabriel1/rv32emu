@@ -47,12 +47,48 @@ Este programa escreve `Oi` na UART e termina com código 0:
 | `run <imagem>` | `--base`, `--max-steps N`, `--trace` (stderr), `--uart-out arquivo`, `--uart-in arquivo` |
 | `disasm <imagem>` | `--base`, `--count N` |
 | `debug <imagem>` | `--base` |
+| `gdb <imagem>` | `--base`, `--port N` (padrão 1234; 0 escolhe uma livre) |
 
 A imagem é um ELF32 RISC-V ou um binário cru. `--base` (padrão `0x80000000`) é o
 início da RAM de 16 MiB e o endereço de carga do binário cru.
 
 No debugger: `step`/`s`, `continue`/`c`, `break <hex>`, `del <hex>`, `regs`,
 `mem <hex> <len>`, `dis <hex> <count>`, `help`, `quit`/`q`.
+
+## Depurar com o GDB
+
+O comando `gdb` espera o GDB em `127.0.0.1` e deixa depurar C linha a linha, com
+variáveis, pilha de chamadas, breakpoints e watchpoints. Serve o `gdb` comum, se
+tiver sido compilado com suporte a RISC-V, ou o `riscv64-elf-gdb`.
+
+    scripts/compilar-c.sh examples/c/fatorial.c fatorial.elf   # requer clang e lld
+    ./rv32emu gdb fatorial.elf
+
+Em outro terminal:
+
+    gdb fatorial.elf
+    (gdb) target remote :1234
+    (gdb) break fatorial
+    (gdb) continue
+    (gdb) backtrace
+    (gdb) watch total          # para quando o valor mudar; rwatch e awatch também valem
+    (gdb) info registers pc mcause
+
+Ctrl+C no GDB interrompe o programa. Se ele parar por um trap sem tratador, o motivo
+aparece no GDB; `jump` retoma em outro ponto. O protocolo não tem senha, por isso a
+porta só atende este computador. Detalhes na seção 6 de [docs/SPEC.md](docs/SPEC.md).
+
+## Programas em Lumina
+
+O [Lumina](https://github.com/AdamGabriel1/Lumina) gera código para RISC-V de 32 bits, e `examples/lumina/apoio.c` faz o papel da libc: `printf`, `malloc`, textos, inteiros de 64 bits e decimais por software. Requer clang, lld e o Python com `llvmlite`.
+
+```sh
+export LUMINA_DIR=~/Lumina            # onde está o compilador
+scripts/compilar-lumina.sh examples/lumina/peixes.lm peixes.elf
+./rv32emu run peixes.elf
+```
+
+Dos 71 exemplos do Lumina, 53 compilam e 51 dão a mesma saída que no PC. Os outros dois são o `cast_test`, que imprime um endereço de memória, e o `gc_test`, que não terminou no tempo do teste. Os 18 que não compilam usam arquivos, rede, threads ou bibliotecas externas, que o emulador não tem. `free` não devolve memória, então um programa pode alocar no máximo cerca de 15 MiB ao longo da execução.
 
 ## Assembler e exercícios
 
@@ -85,6 +121,7 @@ Requer clang e lld. `fence_i` e `ma_data` são pulados por estarem fora do escop
 | `internal/loader` | binário cru e ELF32 |
 | `internal/asm` | assembler didático de duas passadas |
 | `internal/rvasm` | codificador usado pelo assembler e pelos testes |
+| `internal/gdb` | servidor do protocolo remoto do GDB |
 | `cmd/rv32emu` | CLI e debugger |
 
 ## Limitações
@@ -93,7 +130,8 @@ Requer clang e lld. `fence_i` e `ma_data` são pulados por estarem fora do escop
 - Só modo M: sem S/U, PMP, MMU, interrupções ou timer com comparação.
 - Acesso desalinhado gera trap; não há emulação.
 - `cycle` conta passos, não o tempo de um processador real.
-- `continue` não pode ser interrompido sem encerrar o debugger; um laço de mais de uma
-  instrução sem breakpoint roda até Ctrl+C.
+- No `debug`, `continue` não pode ser interrompido sem encerrar o debugger; um laço de mais de uma
+  instrução sem breakpoint roda até Ctrl+C. No `gdb`, Ctrl+C só pausa.
+- `gdb` atende uma sessão por execução e não lê MMIO, para não alterar os dispositivos.
 - O trace usa buffer: ao interromper `run --trace` com Ctrl+C, as últimas linhas se
   perdem. Use `--max-steps`.

@@ -80,6 +80,10 @@ func (b *Bus) Store(addr, size, val uint32) bool {
 // instruções e na inspeção pelo debugger.
 func (b *Bus) Peek(addr, size uint32) (uint32, bool) { return b.ram.Load(addr, size) }
 
+// Poke grava na RAM a pedido de um depurador, inclusive em faixas somente
+// leitura. Não alcança dispositivos.
+func (b *Bus) Poke(addr uint32, data []byte) bool { return b.ram.Program(addr, data) }
+
 type span struct{ base, size uint32 }
 
 // Memory é a RAM, endereçada por endereço absoluto.
