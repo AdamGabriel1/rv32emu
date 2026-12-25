@@ -11,6 +11,13 @@ instrução é uma linha de 32 furos numa fita, cada registrador é um dente do
 pente, e uma frase conta o que cada passo fez. Dá para voltar passos, editar o
 programa e ligar o som.
 
+Ela também toca programas em OFS (Obsidian Fault Script). `web/compilador.js`
+traduz um pedaço da linguagem para RV32I: inteiros de 32 bits, textos, listas,
+`if`, `cycle`, `while` e `vein`. Cada variável mora em um registrador, com o nome
+gravado no dente. Multiplicar e dividir viram rotinas, porque o RV32I não tem
+essas instruções. Os testes rodam cada programa no emulador e comparam a saída
+com a da execução direta; `web/ofs.js` vem do projeto ofs-por-dentro.
+
     ./scripts/montar-site.sh
     python3 -m http.server -d web 8000     # abra http://localhost:8000
 

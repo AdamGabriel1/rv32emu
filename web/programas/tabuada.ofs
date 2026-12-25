@@ -1,0 +1,5 @@
+// O processador não sabe multiplicar. Veja como ele se vira.
+forge n = 7;
+cycle (forge i = 1; i <= 5; i++) {
+    echo(n + " x " + i + " = " + n * i);
+}

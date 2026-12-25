@@ -1,10 +1,14 @@
+import { compilar } from './compilador.js';
+import { ErroOfs } from './ofs.js';
 import { bits, campos, explicar, frequencia, hex, NOMES, valor } from './leitura.js';
 
 const $ = id => document.getElementById(id);
 const parado = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const OFS = [['tabuada', 'Tabuada do 7'], ['sino', 'Frère Jacques, para ouvir'], ['bolhas', 'Pôr uma lista em ordem'], ['fibonacci', 'Fibonacci com recursão']];
 const PROGRAMAS = [['alegria', 'Ode à Alegria, para ouvir'], ['contagem', 'Somar de 1 a 10'], ['ordenar', 'Pôr oito números em ordem'], ['fatorial', 'Fatorial com recursão'], ['ola', 'Escrever uma mensagem']];
 const LIMITE = 200000;
 
+let origem = null; // em OFS: de cada linha do assembly, a linha da OFS, a rotina e os nomes
 let fita = [], indice = new Map(), passos = 0, ultimo = null, regs = Array(32).fill(0), estado = null, tocando = false, relogio = 0;
 
 /* A fita: um canvas, com a instrução que acabou de rodar sob o leitor. */
@@ -55,10 +59,13 @@ new ResizeObserver(() => { const k = Math.min(devicePixelRatio, 2); W = tela.cli
 /* O pente. */
 $('pente').innerHTML = NOMES.map((n, i) => `<li style="--i:${i};--col:${i >> 4}" class="${i ? '' : 'zero'}"><span>${n}</span><span></span></li>`).join('');
 const dentes = [...$('pente').children];
+// a linha da OFS em curso; dentro de uma rotina, ra diz quem chamou
+function contexto() { const o = pc => origem?.[fita[indice.get(pc)]?.linha - 1], aqui = origem?.[fita[alvo]?.linha - 1]; return aqui?.linha ? aqui : o(regs[1] - 4) ?? aqui; }
 function pintarPente(ev) {
   const campo = nome => { if (!ev) return -1; const f = campos(ev.raw).find(q => q[0] === nome); return f ? bits(ev.raw, f[1], f[2]) : -1; };
   const l1 = campo('rs1'), l2 = campo('rs2');
   dentes.forEach((d, i) => {
+    const nome = contexto()?.nomes[i]; if (d.dataset.nome !== (nome ?? '')) { d.dataset.nome = nome ?? ''; d.firstChild.textContent = NOMES[i]; if (nome) d.firstChild.append(Object.assign(document.createElement('b'), { textContent: nome })); }
     d.lastChild.textContent = $('base').checked ? hex(regs[i]) : valor(regs[i]);
     d.classList.toggle('leu1', i === l1); d.classList.toggle('leu2', i === l2);
     d.classList.toggle('mudou', ev?.reg === i);
@@ -68,6 +75,8 @@ function pintarPente(ev) {
 let audio;
 function nota(reg) {
   if (!$('som').checked || reg < 1) return;
+  // em OFS só as variáveis cantam, na ordem em que nasceram: s0 é dó, s1 é ré, s2 é mi
+  if (origem) { if (reg !== 8 && reg !== 9 && (reg < 18 || reg > 27)) return; if (reg >= 18) reg -= 8; }
   audio ??= new AudioContext(); if (audio.state === 'suspended') audio.resume();
   const t = audio.currentTime, f = frequencia(reg);
   // timbre de lâmina: fundamental e dois parciais agudos que somem antes
@@ -113,12 +122,16 @@ function mostrar(ev, antes) {
   // o leitor fica na instrução que acabou de rodar, a mesma que a frase explica
   alvo = ev ? indice.get(ev.pc) ?? alvo : -1;
   rolar(); pintarPente(ev); pintarMemoria(ev, antes); $('saida').textContent = estado.saida;
-  if (!mexeu) marcarLinha(fita[alvo]?.linha);
-  let frase = ev ? explicar(ev, antes) : passos ? `Já foram ${passos} passos.` : 'A fita está no começo. Dê um passo ou deixe tocar.';
+  const de = origem?.[fita[alvo]?.linha - 1];
+  if (!mexeu) marcarLinha(origem ? contexto()?.linha : fita[alvo]?.linha);
+  if (origem) marcarAsm(fita[alvo]?.linha);
+  // na frase, s0 vira s0 (soma)
+  const contada = ev && explicar(ev, antes).replace(/\bs\d+\b/g, r => { const nome = de?.nomes[NOMES.indexOf(r)]; return nome ? `${nome} (${r})` : r; });
+  let frase = ev ? (de?.rotina ? `Rotina de ${de.rotina}. ` : '') + contada : passos ? `Já foram ${passos} passos.` : 'A fita está no começo. Dê um passo ou deixe tocar.';
   if (estado.parado) frase += estado.fim !== undefined ? ` Acabou, com código ${estado.fim}, em ${passos} ${passos === 1 ? 'passo' : 'passos'}.` : ` O processador parou: ${estado.motivo}.`;
   $('frase').textContent = frase;
   if (estado.parado) tocar(false);
-  $('voltar').disabled = $('inicio').disabled = !passos; $('passo').disabled = $('fim').disabled = $('tocar').disabled = estado.parado;
+  $('voltar').disabled = $('inicio').disabled = !passos; $('passoLinha').disabled = $('passo').disabled = $('fim').disabled = $('tocar').disabled = estado.parado;
 }
 function umPasso() { const antes = regs, ev = rv32.passo(); if (!ev) return; passos++; mostrar(ev, antes); nota(ev.reg); }
 function irAte(n) {
@@ -135,6 +148,12 @@ function tocar(sim) {
 }
 $('tocar').onclick = () => tocar(!tocando);
 $('passo').onclick = () => { tocar(false); umPasso(); };
+// anda até outra linha da OFS começar, sem parar nas rotinas
+$('passoLinha').onclick = () => {
+  tocar(false); const linhaDe = pc => { const o = origem[fita[indice.get(pc)]?.linha - 1]; return o?.rotina ? 0 : o?.linha ?? 0; }, antes = linhaDe(estado.pc);
+  let n = 0; while (n < LIMITE) { const ev = rv32.passo(); if (!ev) break; n++; const e = rv32.estado(); if (e.parado) break; const l = linhaDe(e.pc); if (l && l !== antes) break; }
+  irAte(passos + n);
+};
 $('voltar').onclick = () => { tocar(false); irAte(passos - 1); };
 $('inicio').onclick = () => { tocar(false); janela = 0x80000000; irAte(0); };
 $('fim').onclick = () => {
@@ -143,22 +162,35 @@ $('fim').onclick = () => {
 };
 $('base').onchange = () => pintarPente(ultimo);
 
-let mexeu = false;
+let mexeu = false, emOfs = false;
+function marcarAsm(n) {
+  const r = $('realce-asm'), t = $('asm'), alt = parseFloat(getComputedStyle(t).lineHeight); r.style.visibility = n ? 'visible' : 'hidden'; if (!n) return;
+  const topo = (n - 1) * alt; if (topo < t.scrollTop || topo > t.scrollTop + t.clientHeight - alt * 3) t.scrollTop = Math.max(0, topo - t.clientHeight / 2);
+  r.dataset.topo = topo; r.style.transform = `translateY(${14 + topo - t.scrollTop}px)`;
+}
+$('asm').addEventListener('scroll', () => { const r = $('realce-asm'); r.style.transform = `translateY(${14 + (+r.dataset.topo || 0) - $('asm').scrollTop}px)`; });
 function montar() {
-  tocar(false); const r = rv32.montar($('fonte').value); mexeu = false;
+  tocar(false); let fonte = $('fonte').value; origem = null;
+  if (emOfs) {
+    try { const k = compilar(fonte); fonte = k.asm; origem = k.linhas; $('asm').textContent = fonte; $('asm').scrollTop = 0; }
+    catch (e) { if (!(e instanceof ErroOfs)) throw e; mexeu = true; $('erro').textContent = `Linha ${e.linha}: ${e.message}`; marcarLinha(e.linha, true); return false; }
+  }
+  const r = rv32.montar(fonte); mexeu = false;
   if (r.erro) { $('erro').textContent = `${r.linha ? `Linha ${r.linha}: ` : ''}${r.erro}`; mexeu = true; marcarLinha(r.linha, true); return false; }
   $('erro').textContent = ''; fita = r.fita.map(f => ({ ...f, raw: f.raw | 0, campos: f.codigo ? campos(f.raw) : [['dados', 31, 0]] }));
   indice = new Map(fita.map((f, i) => [f.pc, i])); passos = 0; pos = alvo = -1; janela = 0x80000000;
   mostrar(null); return true;
 }
 $('montar').onclick = montar;
-$('fonte').addEventListener('input', () => { if (!mexeu) { mexeu = true; tocar(false); } marcarLinha(0); $('erro').textContent = ''; $('frase').textContent = 'O programa mudou. Perfure a fita de novo para tocar a nova versão.'; for (const b of ['tocar', 'passo', 'voltar', 'inicio', 'fim']) $(b).disabled = true; });
+$('fonte').addEventListener('input', () => { if (!mexeu) { mexeu = true; tocar(false); } marcarLinha(0); $('erro').textContent = ''; $('frase').textContent = 'O programa mudou. Perfure a fita de novo para tocar a nova versão.'; for (const b of ['tocar', 'passo', 'passoLinha', 'voltar', 'inicio', 'fim']) $(b).disabled = true; });
 
 async function abrir(nome) {
-  const r = await fetch(`programas/${nome}.s`); if (!r.ok) throw new Error(`programa ${nome}: HTTP ${r.status}`);
+  emOfs = OFS.some(([id]) => id === nome); document.body.classList.toggle('com-ofs', emOfs); $('gerado').hidden = $('passoLinha').hidden = !emOfs; $('titulo').textContent = emOfs ? 'Em OFS' : 'Assembly';
+  const r = await fetch(`programas/${nome}.${emOfs ? 'ofs' : 's'}`); if (!r.ok) throw new Error(`programa ${nome}: HTTP ${r.status}`);
   $('fonte').value = await r.text(); $('fonte').scrollTop = 0; $('qual').value = nome; history.replaceState(null, '', '#' + nome); montar();
 }
-$('qual').innerHTML = PROGRAMAS.map(([id, n]) => `<option value="${id}">${n}</option>`).join('');
+const opcoes = l => l.map(([id, n]) => `<option value="${id}">${n}</option>`).join('');
+$('qual').innerHTML = `<optgroup label="Em OFS">${opcoes(OFS)}</optgroup><optgroup label="Em assembly">${opcoes(PROGRAMAS)}</optgroup>`;
 const falhou = () => { $('frase').textContent = 'Não consegui carregar o programa. Confira a internet e escolha de novo.'; };
 $('qual').onchange = e => abrir(e.target.value).catch(falhou);
 
@@ -168,7 +200,7 @@ try {
   const { instance } = await WebAssembly.instantiate(await r.arrayBuffer(), go.importObject);
   go.run(instance);
   await document.fonts.load('700 12px Martian');
-  await abrir(PROGRAMAS.some(([id]) => '#' + id === location.hash) ? location.hash.slice(1) : 'contagem');
+  await abrir([...OFS, ...PROGRAMAS].some(([id]) => '#' + id === location.hash) ? location.hash.slice(1) : 'contagem');
 } catch (e) {
   console.error(e); $('frase').textContent = 'Não consegui carregar o emulador. Recarregue a página; ela precisa de um navegador com WebAssembly.';
 }

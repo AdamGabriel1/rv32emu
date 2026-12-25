@@ -1,0 +1,9 @@
+// Uma função que chama a si mesma. Olhe o sp e a pilha.
+vein fib(n: stone) -> stone {
+    if (n < 2) { return n; }
+    return fib(n - 1) + fib(n - 2);
+}
+
+core main() {
+    echo(fib(6));
+}

@@ -1,0 +1,12 @@
+// Frère Jacques, melodia popular. Ligue o som.
+// Cada variável mora em um dente: somar nela toca a nota.
+forge do = 0; forge re = 0; forge mi = 0;
+forge fa = 0; forge sol = 0;
+
+cycle (forge vez = 0; vez < 2; vez++) {
+    do++; re++; mi++; do++;
+}
+cycle (forge vez = 0; vez < 2; vez++) {
+    mi++; fa++; sol++;
+    0; // pausa
+}

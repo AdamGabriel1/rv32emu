@@ -24,6 +24,7 @@
   <section class="controles" aria-label="Controles">
     <button id="tocar" type="button" class="forte" disabled>Tocar</button>
     <button id="passo" type="button" disabled>Um passo</button>
+    <button id="passoLinha" type="button" disabled hidden>Uma linha</button>
     <button id="voltar" type="button" disabled>Voltar um</button>
     <button id="inicio" type="button" disabled>Do começo</button>
     <button id="fim" type="button" disabled>Ir até o fim</button>
@@ -40,10 +41,14 @@
   </section>
 
   <section class="programa">
-    <div class="cabeca"><h2>Programa</h2><select id="qual" aria-label="Escolher um programa"></select></div>
-    <div class="papel"><div id="realce" aria-hidden="true"></div><textarea id="fonte" spellcheck="false" autocapitalize="none" autocomplete="off" wrap="off" aria-label="Programa em assembly RISC-V" aria-describedby="erro"></textarea></div>
+    <div class="cabeca"><h2 id="titulo">Programa</h2><select id="qual" aria-label="Escolher um programa"></select></div>
+    <div class="papel"><div id="realce" aria-hidden="true"></div><textarea id="fonte" spellcheck="false" autocapitalize="none" autocomplete="off" wrap="off" aria-label="Programa" aria-describedby="erro"></textarea></div>
     <p id="erro" role="alert"></p>
     <button id="montar" type="button">Perfurar a fita de novo</button>
+    <div id="gerado" hidden>
+      <h2>O que o compilador escreveu</h2>
+      <div class="papel escuro"><div id="realce-asm" aria-hidden="true"></div><pre id="asm" tabindex="0" aria-label="Assembly gerado"></pre></div>
+    </div>
   </section>
 
   <section class="lados">
@@ -52,7 +57,7 @@
   </section>
 
   <footer>
-    <p>O processador é o <a href="https://github.com/AdamGabriel1/rv32emu">rv32emu</a>, um emulador RV32I escrito em Go e compilado para WebAssembly. A página só mostra o que ele responde a cada passo. O repositório tem <a href="https://github.com/AdamGabriel1/rv32emu/blob/main/docs/EXERCICIOS.md">exercícios guiados</a> que você pode colar aqui.</p>
+    <p>O processador é o <a href="https://github.com/AdamGabriel1/rv32emu">rv32emu</a>, um emulador RV32I escrito em Go e compilado para WebAssembly. A página só mostra o que ele responde a cada passo. Os programas em <a href="https://adamgabriel1.github.io/ofsplay/">OFS</a> passam por um compilador pequeno, que entende contas com inteiros de 32 bits, textos, listas, <code>if</code>, <code>cycle</code>, <code>while</code> e <code>vein</code>. O repositório tem <a href="https://github.com/AdamGabriel1/rv32emu/blob/main/docs/EXERCICIOS.md">exercícios guiados</a> que você pode colar aqui.</p>
   </footer>
 </main>
 <script src="wasm_exec.js"></script>

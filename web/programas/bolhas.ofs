@@ -1,0 +1,12 @@
+// Põe a lista em ordem trocando vizinhos. Olhe a memória.
+forge v = [7, 2, 9, 1, 6];
+cycle (forge fim = 4; fim > 0; fim--) {
+    cycle (forge i = 0; i < fim; i++) {
+        if (v[i] > v[i + 1]) {
+            forge troca = v[i];
+            v[i] = v[i + 1];
+            v[i + 1] = troca;
+        }
+    }
+}
+cycle (x in v) { echo(x); }

@@ -15,7 +15,9 @@ h2 { font-size: 1.3rem; font-weight: 800; letter-spacing: -.02em; }
 button, select { font: 700 1rem Albert, sans-serif; min-height: 46px; padding: 0 1.1rem; border: 0; border-radius: 99px; background: var(--fundo); color: var(--claro); cursor: pointer; }
 button:hover:not(:disabled), select:hover { background: var(--claro); color: var(--tinta); }
 button:disabled { opacity: .45; cursor: default; }
-.forte { background: var(--latao); color: var(--tinta); min-width: 7.2rem; }
+/* com o botão a mais da OFS, tudo ainda cabe em uma linha */
+.com-ofs .controles button { padding: 0 .85rem; } .com-ofs .controles input[type=range] { width: 6rem; }
+.forte { background: var(--latao); color: var(--tinta); min-width: 6.4rem; }
 label { font-weight: 600; display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; }
 input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--latao); }
 input[type=range] { width: 8rem; accent-color: var(--latao); }
@@ -42,6 +44,11 @@ input[type=range] { width: 8rem; accent-color: var(--latao); }
 #fonte:focus-visible { outline-offset: -3px; outline-color: var(--rd); }
 #realce { position: absolute; left: 0; right: 0; top: 0; height: calc(.84rem * 1.75); background: var(--latao); visibility: hidden; }
 #realce.erro { background: #ff8d86; }
+#gerado { display: flex; flex-direction: column; gap: .5rem; } #gerado[hidden], [hidden] { display: none; }
+.com-ofs .programa > .papel { flex: none; height: 20rem; min-height: 0; } .papel.escuro { height: 17rem; min-height: 0; flex: none; background: var(--fundo); color: var(--claro); }
+#asm { position: absolute; inset: 0; overflow: auto; margin: 0; padding: 14px 14px 14px 18px; font: 400 .8rem/1.7 Martian, monospace; font-stretch: 78%; tab-size: 8; }
+#realce-asm { position: absolute; left: 0; right: 0; top: 0; height: calc(.8rem * 1.7); background: #ffffff2b; visibility: hidden; }
+#pente b { margin-left: .7em; font-weight: 800; font-stretch: 95%; background: var(--tinta); color: var(--latao); padding: .12em .45em; border-radius: 2px; } #pente li span:first-child { white-space: nowrap; overflow: hidden; }
 #erro { font-weight: 700; color: #ffc4b8; } #erro:empty { display: none; }
 .lados { grid-area: lados; display: grid; grid-template-columns: auto minmax(12rem, 1fr); gap: 1.5rem 2.6rem; margin-top: .6rem; }
 .lados p { font-size: .98rem; }
