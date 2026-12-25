@@ -1,4 +1,4 @@
-// Package disasm formata instruções RV32I em texto estável, com nomes ABI.
+// Package disasm formata instruções RV32IMA em texto estável, com nomes ABI.
 package disasm
 
 import (
@@ -55,8 +55,14 @@ func Inst(pc, raw uint32) string {
 		args = fmt.Sprintf("%s, %d(%s)", rs2, int32(in.Imm), rs1)
 	case op >= cpu.ADDI && op <= cpu.SRAI:
 		args = fmt.Sprintf("%s, %s, %d", rd, rs1, int32(in.Imm))
-	case op >= cpu.ADD && op <= cpu.AND:
+	case op >= cpu.ADD && op <= cpu.REMU:
 		args = fmt.Sprintf("%s, %s, %s", rd, rs1, rs2)
+	case op >= cpu.LRW && op <= cpu.AMOMAXUW:
+		name := op.String() + [4]string{"", ".rl", ".aq", ".aqrl"}[raw>>25&3]
+		if op == cpu.LRW {
+			return fmt.Sprintf("%-7s %s, (%s)", name, rd, rs1)
+		}
+		return fmt.Sprintf("%-7s %s, %s, (%s)", name, rd, rs2, rs1)
 	case op == cpu.FENCE:
 		if raw>>20 == 0x833 {
 			return "fence.tso"
@@ -66,7 +72,7 @@ func Inst(pc, raw uint32) string {
 		args = fmt.Sprintf("%s, %s, %s", rd, csr(in.Imm), rs1)
 	case op >= cpu.CSRRWI:
 		args = fmt.Sprintf("%s, %s, %d", rd, csr(in.Imm), in.Rs1)
-	default: // ecall, ebreak, mret, wfi
+	default: // ecall, ebreak, mret, wfi, fence.i
 		return op.String()
 	}
 	return fmt.Sprintf("%-7s %s", in.Op, args)

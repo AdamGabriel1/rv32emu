@@ -1,6 +1,6 @@
 # rv32emu: especificação
 
-Emulador de uma HART RISC-V **RV32I**, somente modo máquina (M), sem interrupções.
+Emulador de uma HART RISC-V **RV32IMA** com `FENCE.I`, somente modo máquina (M), sem interrupções.
 Este documento é normativo: se o código divergir dele, um dos dois tem um defeito.
 
 ## 1. ISA coberta
@@ -25,7 +25,9 @@ programas possam tratar traps (`CSRR*`, `MRET`, `WFI`).
 | Saltos | `JAL JALR` |
 | Desvios com sinal / sem sinal | `BEQ BNE BLT BGE` / `BLTU BGEU` |
 | Cargas / armazenamentos | `LB LH LW LBU LHU` / `SB SH SW` |
-| Sistema | `FENCE ECALL EBREAK` |
+| Sistema | `FENCE FENCE.I ECALL EBREAK` |
+| M | `MUL MULH MULHSU MULHU DIV DIVU REM REMU` |
+| A | `LR.W SC.W AMOSWAP.W AMOADD.W AMOXOR.W AMOAND.W AMOOR.W AMOMIN.W AMOMAX.W AMOMINU.W AMOMAXU.W` |
 | Suporte a traps | `CSRRW CSRRS CSRRC CSRRWI CSRRSI CSRRCI MRET WFI` |
 
 Regras que costumam gerar erro:
@@ -38,10 +40,15 @@ Regras que costumam gerar erro:
 - `FENCE` é um no-op determinístico: há uma única HART e a memória é sequencial.
   Campos reservados de `FENCE` são ignorados, como a ISA exige.
 - `WFI` é um no-op, pois não há interrupções.
+- Divisão não gera trap: por zero, o quociente tem todos os bits em 1 e o resto é o dividendo;
+  `-2³¹ / -1` dá `-2³¹` com resto 0.
+- `SC.W` só grava se o endereço é o do último `LR.W`, sem outro `SC.W` nem trap no meio.
+  Os bits `aq` e `rl` não têm efeito, e `FENCE.I` é um no-op: não há cache de instruções.
+- O assembler de `.s` e a página no navegador continuam aceitando só RV32I.
 - **`x0`** sempre lê 0; escritas são descartadas sem erro. Efeitos colaterais da
   instrução (por exemplo, a leitura de MMIO em `LW x0, ...`) ainda acontecem.
 
-**Fora do escopo:** M, A, F, D, C, Zifencei (`FENCE.I`), modos S/U, PMP, MMU e
+**Fora do escopo:** F, D, C, modos S/U, PMP, MMU e
 interrupções. Qualquer codificação não listada acima gera trap de instrução
 ilegal (`mcause = 2`, `mtval` = palavra da instrução).
 
@@ -101,7 +108,7 @@ Uma leitura vê os valores anteriores à própria instrução.
 | CSR | Endereço | Comportamento |
 |---|---|---|
 | `mstatus` | `0x300` | `MIE` (3) e `MPIE` (7) graváveis; `MPP` (12:11) fixo em `11`; resto 0 |
-| `misa` | `0x301` | fixo em `0x40000100` (RV32I); escrita ignorada |
+| `misa` | `0x301` | fixo em `0x40001101` (RV32IMA); escrita ignorada |
 | `mie`, `mip` | `0x304`, `0x344` | fixos em 0, pois não há interrupções; escrita ignorada |
 | `mtvec` | `0x305` | bits 1:0 fixos em 0 (modo direto) |
 | `mscratch` | `0x340` | leitura e escrita |

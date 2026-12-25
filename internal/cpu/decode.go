@@ -43,6 +43,28 @@ const (
 	SRA
 	OR
 	AND
+	// Extensão M
+	MUL
+	MULH
+	MULHSU
+	MULHU
+	DIV
+	DIVU
+	REM
+	REMU
+	// Extensão A, só com palavras
+	LRW
+	SCW
+	AMOSWAPW
+	AMOADDW
+	AMOXORW
+	AMOANDW
+	AMOORW
+	AMOMINW
+	AMOMAXW
+	AMOMINUW
+	AMOMAXUW
+	FENCEI
 	FENCE
 	ECALL
 	EBREAK
@@ -62,7 +84,10 @@ var opNames = [...]string{
 	"lb", "lh", "lw", "lbu", "lhu", "sb", "sh", "sw",
 	"addi", "slti", "sltiu", "xori", "ori", "andi", "slli", "srli", "srai",
 	"add", "sub", "sll", "slt", "sltu", "xor", "srl", "sra", "or", "and",
-	"fence", "ecall", "ebreak", "mret", "wfi",
+	"mul", "mulh", "mulhsu", "mulhu", "div", "divu", "rem", "remu",
+	"lr.w", "sc.w", "amoswap.w", "amoadd.w", "amoxor.w", "amoand.w", "amoor.w",
+	"amomin.w", "amomax.w", "amominu.w", "amomaxu.w",
+	"fence.i", "fence", "ecall", "ebreak", "mret", "wfi",
 	"csrrw", "csrrs", "csrrc", "csrrwi", "csrrsi", "csrrci",
 }
 
@@ -95,7 +120,9 @@ var (
 	storeOps  = [8]Op{SB, SH, SW}
 	immOps    = [8]Op{ADDI, SLLI, SLTI, SLTIU, XORI, SRLI, ORI, ANDI}
 	regOps    = [8]Op{ADD, SLL, SLT, SLTU, XOR, SRL, OR, AND}
-	csrOps    = [8]Op{ILLEGAL, CSRRW, CSRRS, CSRRC, ILLEGAL, CSRRWI, CSRRSI, CSRRCI}
+	amoOps    = [32]Op{0x02: LRW, 0x03: SCW, 0x01: AMOSWAPW, 0x00: AMOADDW, 0x04: AMOXORW,
+		0x0c: AMOANDW, 0x08: AMOORW, 0x10: AMOMINW, 0x14: AMOMAXW, 0x18: AMOMINUW, 0x1c: AMOMAXUW}
+	csrOps = [8]Op{ILLEGAL, CSRRW, CSRRS, CSRRC, ILLEGAL, CSRRWI, CSRRSI, CSRRCI}
 )
 
 // Decode decodifica uma palavra de 32 bits. Codificações fora do escopo
@@ -135,14 +162,24 @@ func Decode(w uint32) Inst {
 		switch {
 		case f7 == 0:
 			in.Op = regOps[f3]
+		case f7 == 1:
+			in.Op = MUL + Op(f3)
 		case f7 == 0x20 && f3 == 0:
 			in.Op = SUB
 		case f7 == 0x20 && f3 == 5:
 			in.Op = SRA
 		}
 	case 0x0f:
-		if f3 == 0 {
+		switch f3 {
+		case 0:
 			in.Op, in.Imm = FENCE, immI(w)
+		case 1:
+			in.Op = FENCEI
+		}
+	case 0x2f:
+		// Os bits aq e rl (26 e 25) não mudam nada com uma única HART.
+		if op := amoOps[w>>27]; f3 == 2 && (op != LRW || in.Rs2 == 0) {
+			in.Op = op
 		}
 	case 0x73:
 		switch w {

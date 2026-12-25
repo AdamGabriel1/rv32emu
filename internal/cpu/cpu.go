@@ -83,13 +83,17 @@ type Event struct {
 	Trap    Trap
 }
 
-// Hart é uma HART RV32I em modo máquina.
+// Hart é uma HART RV32IMA em modo máquina.
 type Hart struct {
 	bus            Bus
 	pc             uint32
 	regs           [32]uint32
 	cycle, instret uint64
 	halt           Halt
+
+	// Reserva do LR.W, consumida pelo SC.W e desfeita por qualquer trap.
+	reserved    bool
+	reservation uint32
 
 	mstatus, mtvec, mscratch, mepc, mcause, mtval uint32
 }
@@ -151,6 +155,7 @@ func (h *Hart) Step() Event {
 
 func (h *Hart) trap(t Trap, ev *Event) {
 	ev.Trapped, ev.Trap = true, t
+	h.reserved = false
 	h.mepc, h.mcause, h.mtval = t.PC&^3, t.Cause, t.Value
 	h.mstatus = h.mstatus & mstatusMIE << 4 // MPIE = MIE, MIE = 0
 	switch h.mtvec {
@@ -251,7 +256,35 @@ func (h *Hart) exec(in Inst, ev *Event) (cause, tval uint32, ok bool) {
 		rd = a | b
 	case AND:
 		rd = a & b
-	case FENCE, WFI:
+	case MUL:
+		rd = a * b
+	case MULH:
+		rd = uint32(uint64(int64(int32(a))*int64(int32(b))) >> 32)
+	case MULHSU:
+		rd = uint32(uint64(int64(int32(a))*int64(b)) >> 32)
+	case MULHU:
+		rd = uint32(uint64(a) * uint64(b) >> 32)
+	case DIV: // divisão por zero não gera trap; MinInt32 / -1 dá MinInt32
+		if rd = ^uint32(0); b != 0 {
+			rd = uint32(int32(a) / int32(b))
+		}
+	case DIVU:
+		if rd = ^uint32(0); b != 0 {
+			rd = a / b
+		}
+	case REM:
+		if rd = a; b != 0 {
+			rd = uint32(int32(a) % int32(b))
+		}
+	case REMU:
+		if rd = a; b != 0 {
+			rd = a % b
+		}
+	case LRW, SCW, AMOSWAPW, AMOADDW, AMOXORW, AMOANDW, AMOORW, AMOMINW, AMOMAXW, AMOMINUW, AMOMAXUW:
+		if rd, cause, ok = h.atomic(in.Op, a, b, ev); !ok {
+			return cause, a, false
+		}
+	case FENCE, FENCEI, WFI: // FENCE.I: não há cache de instruções
 		writes = false
 	case ECALL:
 		return CauseEcallM, 0, false
@@ -283,6 +316,60 @@ func (h *Hart) exec(in Inst, ev *Event) (cause, tval uint32, ok bool) {
 	}
 	h.pc = next
 	return 0, 0, true
+}
+
+// atomic executa a extensão A no endereço addr. O resultado vai para rd.
+func (h *Hart) atomic(op Op, addr, b uint32, ev *Event) (rd, cause uint32, ok bool) {
+	misaligned, access := uint32(CauseStoreMisaligned), uint32(CauseStoreAccess)
+	if op == LRW {
+		misaligned, access = CauseLoadMisaligned, CauseLoadAccess
+	}
+	if addr&3 != 0 {
+		return 0, misaligned, false
+	}
+	if op == SCW {
+		if !h.reserved || h.reservation != addr {
+			h.reserved = false
+			return 1, 0, true
+		}
+	} else {
+		if rd, ok = h.bus.Load(addr, 4); !ok {
+			return 0, access, false
+		}
+		ev.LoadSize, ev.LoadAddr = 4, addr
+	}
+	var v uint32
+	switch op {
+	case LRW:
+		h.reserved, h.reservation = true, addr
+		return rd, 0, true
+	case SCW, AMOSWAPW:
+		v = b
+	case AMOADDW:
+		v = rd + b
+	case AMOXORW:
+		v = rd ^ b
+	case AMOANDW:
+		v = rd & b
+	case AMOORW:
+		v = rd | b
+	case AMOMINW:
+		v = uint32(min(int32(rd), int32(b)))
+	case AMOMAXW:
+		v = uint32(max(int32(rd), int32(b)))
+	case AMOMINUW:
+		v = min(rd, b)
+	case AMOMAXUW:
+		v = max(rd, b)
+	}
+	if !h.bus.Store(addr, 4, v) {
+		return 0, CauseStoreAccess, false
+	}
+	if op == SCW {
+		h.reserved = false
+	}
+	ev.StoreSize, ev.StoreAddr, ev.StoreValue = 4, addr, v
+	return rd, 0, true
 }
 
 func taken(op Op, a, b uint32) bool {

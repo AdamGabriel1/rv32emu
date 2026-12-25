@@ -22,7 +22,7 @@ const (
 	mstatusMIE  = 1 << 3
 	mstatusMPIE = 1 << 7
 	mstatusMPP  = 3 << 11 // fixo: só existe o modo M
-	misaRV32I   = 1<<30 | 1<<8
+	misaRV32IMA = 1<<30 | 1<<12 | 1<<8 | 1<<0
 )
 
 // CSR lê um CSR; ok é false se ele não existe.
@@ -31,7 +31,7 @@ func (h *Hart) CSR(addr uint32) (v uint32, ok bool) {
 	case CSRMstatus:
 		return h.mstatus | mstatusMPP, true
 	case CSRMisa:
-		return misaRV32I, true
+		return misaRV32IMA, true
 	case CSRMtvec:
 		return h.mtvec, true
 	case CSRMscratch:
