@@ -141,3 +141,7 @@ Requer clang e lld. `ma_data` é pulado por estar fora do escopo.
 - `gdb` atende uma sessão por execução e não lê MMIO, para não alterar os dispositivos.
 - O trace usa buffer: ao interromper `run --trace` com Ctrl+C, as últimas linhas se
   perdem. Use `--max-steps`.
+
+## Licença
+
+MIT. Veja [LICENSE](LICENSE).
